@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { getCanonicalSkillForSlug, getRelatedSkills } from '@/lib/content';
+import { getCanonicalSkillForSlug, getRelatedSkills, getCareersForSkill, getSkillPathsForSkill, getBlogPostsForSkill } from '@/lib/content';
 import { Breadcrumbs } from '@/components/navigation/breadcrumbs';
 import { absoluteUrl } from '@/lib/site';
 import { breadcrumbList } from '@/lib/seo';
@@ -314,7 +314,13 @@ export default async function SkillIntentLesson({ params }: { params: Promise<{ 
   const pilot = intent === 'how-to' ? pilotHowTo[skill.slug] : undefined;
   const lessonTitle = pilot?.title ?? `${config.label} ${skill.name}`;
   const practice = intent === 'how-to' ? pilotPractice[skill.slug] : undefined;
-  const related = (await getRelatedSkills(skill.id)).slice(0, 6);
+  const related = (await getRelatedSkills(skill.id, 6)).slice(0, 6);
+  const nextLinks = practice ? await Promise.all([getCareersForSkill(skill.slug), getSkillPathsForSkill(skill.slug, 2), getBlogPostsForSkill(skill.slug, 2)]) : null;
+  const learningLinks = nextLinks ? [
+    ...nextLinks[0].slice(0, 2).map(item => ({ href: `/careers/${item.slug}`, title: item.title, kind: 'Career' })),
+    ...nextLinks[1].map(item => ({ href: `/paths/${item.id}`, title: item.name, kind: 'Learning path' })),
+    ...nextLinks[2].map(item => ({ href: `/blog/${item.slug}`, title: item.title, kind: 'Article' })),
+  ] : [];
   const canonicalUrl = absoluteUrl(`/skills/${skill.slug}/lessons/${intent}`);
   const structuredData = {
     '@context': 'https://schema.org',
@@ -344,11 +350,11 @@ export default async function SkillIntentLesson({ params }: { params: Promise<{ 
     mistakes: [{ title: `Mistakes that weaken ${skill.name}`, items: skill.commonMistakes }],
     exercises: [{ title: 'Beginner exercises', items: skill.beginnerActions },{ title: 'Applied exercises', items: skill.intermediateActions },{ title: 'Measure your progress', items: clean([skill.howToMeasureProgress]) }],
   };
-  return <main className="min-h-screen bg-white py-12"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} /><div className="mx-auto max-w-4xl px-6 lg:px-8">
+  return <article className="min-h-screen bg-white py-12"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} /><div className="mx-auto max-w-4xl px-6 lg:px-8">
     <Breadcrumbs items={[{label:'Home',href:'/'},{label:'Skills',href:'/skills'},{label:skill.name,href:`/skills/${skill.slug}`},{label:config.label}]} />
     <header className="mt-8"><p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-700">Practical lesson</p><h1 className="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">{lessonTitle}</h1><p className="mt-5 text-lg leading-8 text-slate-600">{config.intro}</p></header>
     <div className="mt-10 rounded-2xl border border-blue-100 bg-blue-50 p-6"><h2 className="font-bold text-slate-950">The idea in one minute</h2><p className="mt-2 leading-7 text-slate-700">{skill.fullDefinition}</p>{related.length>0&&<p className="mt-4 text-sm leading-6 text-blue-900">This capability connects directly with {related.slice(0,3).map((item,index)=><span key={item.slug}>{index>0?', ':''}<Link href={`/skills/${item.slug}`} className="font-bold underline decoration-blue-300 underline-offset-2">{item.name}</Link></span>)}. Open those concepts when the lesson depends on them rather than treating {skill.name} as an isolated ability.</p>}</div>
-    <nav className="mt-6 flex flex-wrap gap-2" aria-label="More lessons">{Object.entries(intents).map(([key,value])=><Link key={key} href={`/skills/${skill.slug}/lessons/${key}`} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${key===intent?'bg-slate-950 text-white':'border border-slate-200 text-slate-700 hover:border-blue-300'}`}>{value.label}</Link>)}</nav>
+    <nav className="mt-6 flex flex-wrap gap-2" aria-label="More lessons">{Object.entries(intents).map(([key,value])=><Link key={key} aria-current={key===intent ? "page" : undefined} href={`/skills/${skill.slug}/lessons/${key}`} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${key===intent?'bg-slate-950 text-white':'border border-slate-200 text-slate-700 hover:border-blue-300'}`}>{value.label}</Link>)}</nav>
     {practice && <section className="mt-10 space-y-6" aria-label="Guided learning project">
       <h2 className="text-2xl font-bold text-slate-950">Your guided learning project</h2>
       <p className="leading-7 text-slate-700">{practice.goal}</p>
@@ -362,6 +368,7 @@ export default async function SkillIntentLesson({ params }: { params: Promise<{ 
     </section>}
     <div className="mt-10 space-y-10">{sections[intent as Intent].map((section) => <section key={section.title}><h2 className="text-2xl font-bold text-slate-950">{section.title}</h2><ol className="mt-5 space-y-3">{section.items.filter(Boolean).map((item,index)=><li key={index} className="flex gap-3 rounded-xl border border-slate-200 p-4"><span className="font-bold text-blue-700">{index+1}.</span><span className="leading-7 text-slate-700">{item}</span></li>)}</ol></section>)}</div>
     {related.length>0&&<section className="mt-12"><h2 className="text-2xl font-bold text-slate-950">Build the surrounding skill cluster</h2><div className="mt-4 grid gap-3 sm:grid-cols-2">{related.map((item)=><Link key={item.slug} href={`/skills/${item.slug}`} className="rounded-xl border border-slate-200 p-4 hover:border-blue-300"><span className="font-bold text-slate-950">{item.name}</span><span className="mt-1 block text-sm text-slate-600">{item.shortDefinition}</span></Link>)}</div></section>}
+    {learningLinks.length > 0 && <section className="mt-12"><h2 className="text-2xl font-bold text-slate-950">Put this skill into context</h2><p className="mt-2 text-slate-600">Choose a career application, structured learning path or related article to continue.</p><div className="mt-4 grid gap-3 sm:grid-cols-2">{learningLinks.map(item => <Link key={item.href} href={item.href} className="rounded-xl border border-slate-200 p-4 hover:border-blue-300"><span className="block text-xs font-semibold uppercase tracking-wide text-blue-700">{item.kind}</span><span className="mt-1 block font-bold text-slate-950">{item.title}</span></Link>)}</div></section>}
     <section className="mt-12 rounded-3xl bg-slate-950 p-7 text-white"><h2 className="text-2xl font-bold">Keep building this skill</h2><p className="mt-2 text-slate-300">Return to the complete guide for career context, evidence, related skills, practice and progression.</p><Link href={`/skills/${skill.slug}`} className="mt-5 inline-block font-bold text-blue-300">Open the complete {skill.name} guide →</Link></section>
-  </div></main>;
+  </div></article>;
 }
