@@ -14,17 +14,33 @@ const intents = {
   exercises: { label: 'Exercises', intro: 'Practise deliberately with small tasks that produce observable evidence of improvement.' },
 } as const;
 type Intent = keyof typeof intents;
+const pilotHowTo: Record<string, { title: string; description: string }> = {
+  'computer-vision': { title: 'How to Improve Your Computer Vision Skills', description: 'Develop computer vision skills with beginner, intermediate and advanced practice tasks. Explore a staged plan and related technical skills.' },
+  'business-intelligence': { title: 'How to Develop Business Intelligence Skills', description: 'Build business intelligence skills through staged practice, from foundational tasks to more advanced workplace applications.' },
+  'database-management': { title: 'How to Improve Database Management Skills', description: 'Develop database management skills with a practical progression of beginner, intermediate and advanced tasks.' },
+  'game-development': { title: 'How to Develop Game Development Skills', description: 'Build game development skills through a staged practice plan and explore related capabilities for your next learning step.' },
+  'ai-agent-orchestration': { title: 'How to Build AI Agent Orchestration Skills', description: 'Explore a practical progression for developing AI agent orchestration skills, from foundational practice to advanced tasks.' },
+  'penetration-testing': { title: 'How to Develop Penetration Testing Skills', description: 'Explore a staged learning plan for penetration testing skills. Practise only in authorized environments and build related security capabilities.' },
+  'communication': { title: 'How to Improve Communication Skills at Work', description: 'Develop communication skills through beginner, intermediate and advanced practice tasks and related workplace skills.' },
+  'reliability': { title: 'How to Improve Reliability at Work', description: 'Build reliability through staged practice tasks and explore related professional capabilities.' },
+  'ai-agent-management': { title: 'How to Develop AI Agent Management Skills', description: 'Build AI agent management skills through a staged practice plan, from beginner actions to advanced application.' },
+  'devops': { title: 'How to Develop DevOps Skills', description: 'Develop DevOps skills through a progression of practical tasks and explore related technical capabilities.' },
+};
+
 const clean = (values: Array<string | undefined | null>) => values.filter((value): value is string => Boolean(value));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; intent: string }> }): Promise<Metadata> {
   const { slug, intent } = await params; const skill = await getSkillBySlug(slug); const config = intents[intent as Intent];
   if (!skill || !config) return { title: 'Lesson not found' };
   const canonicalUrl = absoluteUrl(`/skills/${skill.slug}/lessons/${intent}`);
+  const pilot = intent === 'how-to' ? pilotHowTo[skill.slug] : undefined;
+  const title = pilot?.title ?? `${config.label} ${skill.name}`;
+  const description = pilot?.description ?? `${config.intro} A practical ${skill.name} lesson from Modern Skill Lab.`;
   return {
-    title: `${config.label} ${skill.name}`,
-    description: `${config.intro} A practical ${skill.name} lesson from Modern Skill Lab.`,
+    title,
+    description,
     alternates: { canonical: canonicalUrl },
-    openGraph: { title: `${config.label} ${skill.name} | Modern Skill Lab`, description: config.intro, type: 'article', url: canonicalUrl },
+    openGraph: { title: `${title} | Modern Skill Lab`, description, type: 'article', url: canonicalUrl },
   };
 }
 
