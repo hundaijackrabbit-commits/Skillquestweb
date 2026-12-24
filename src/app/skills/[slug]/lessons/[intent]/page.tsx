@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { getSkillBySlug, getRelatedSkills } from '@/lib/content';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { getCanonicalSkillForSlug, getRelatedSkills } from '@/lib/content';
 import { Breadcrumbs } from '@/components/navigation/breadcrumbs';
 import { absoluteUrl } from '@/lib/site';
 import { breadcrumbList } from '@/lib/seo';
@@ -293,7 +293,7 @@ const pilotPractice: Record<string, { goal: string; steps: string[][]; example: 
 const clean = (values: Array<string | undefined | null>) => values.filter((value): value is string => Boolean(value));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; intent: string }> }): Promise<Metadata> {
-  const { slug, intent } = await params; const skill = await getSkillBySlug(slug); const config = intents[intent as Intent];
+  const { slug, intent } = await params; const skill = await getCanonicalSkillForSlug(slug); const config = Object.prototype.hasOwnProperty.call(intents, intent) ? intents[intent as Intent] : undefined;
   if (!skill || !config) return { title: 'Lesson not found' };
   const canonicalUrl = absoluteUrl(`/skills/${skill.slug}/lessons/${intent}`);
   const pilot = intent === 'how-to' ? pilotHowTo[skill.slug] : undefined;
@@ -308,8 +308,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function SkillIntentLesson({ params }: { params: Promise<{ slug: string; intent: string }> }) {
-  const { slug, intent } = await params; const skill = await getSkillBySlug(slug); const config = intents[intent as Intent];
+  const { slug, intent } = await params; const skill = await getCanonicalSkillForSlug(slug); const config = Object.prototype.hasOwnProperty.call(intents, intent) ? intents[intent as Intent] : undefined;
   if (!skill || !config) notFound();
+  if (slug !== skill.slug) permanentRedirect(`/skills/${skill.slug}/lessons/${intent}`);
   const pilot = intent === 'how-to' ? pilotHowTo[skill.slug] : undefined;
   const lessonTitle = pilot?.title ?? `${config.label} ${skill.name}`;
   const practice = intent === 'how-to' ? pilotPractice[skill.slug] : undefined;
@@ -321,7 +322,7 @@ export default async function SkillIntentLesson({ params }: { params: Promise<{ 
       {
         '@type': 'Article',
         headline: lessonTitle,
-        description: config.intro,
+        description: pilot?.description ?? config.intro,
         mainEntityOfPage: canonicalUrl,
         dateModified: skill.lastUpdated,
         author: { '@type': 'Organization', name: 'Modern Skill Lab' },
