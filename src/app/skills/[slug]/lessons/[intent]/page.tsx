@@ -28,6 +28,188 @@ const pilotHowTo: Record<string, { title: string; description: string }> = {
 };
 
 const pilotPractice: Record<string, { goal: string; steps: string[][]; example: string; task: string; check: string; source: string; label: string }> = {
+"game-development": {
+    "goal": "Build a playable prototype around one core mechanic.",
+    "steps": [
+      [
+        "Specify",
+        "Define one player action and a measurable win condition."
+      ],
+      [
+        "Prototype",
+        "Implement movement and feedback with placeholder assets."
+      ],
+      [
+        "Test",
+        "Observe a player without explaining the controls."
+      ],
+      [
+        "Iterate",
+        "Fix one observed usability problem and retest."
+      ]
+    ],
+    "example": "A platformer jump feels inconsistent at different frame rates. Move physics updates into the fixed physics loop and compare jump height across frame rates.",
+    "task": "Build a one-room platformer in Godot with a goal, restart and visible feedback. Record three playtest observations and implement one improvement.",
+    "check": "A new player can complete the room without verbal instructions; you can explain one design tradeoff.",
+    "source": "https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html",
+    "label": "Godot first 2D game tutorial"
+  },
+  "ai-agent-orchestration": {
+    "goal": "Design a bounded workflow with explicit handoffs and failure handling.",
+    "steps": [
+      [
+        "Define",
+        "Specify inputs, outputs and allowed actions."
+      ],
+      [
+        "Route",
+        "Assign each step to a deterministic function or agent."
+      ],
+      [
+        "Validate",
+        "Check structured outputs and require approval for consequential actions."
+      ],
+      [
+        "Evaluate",
+        "Test failures, latency and cost against a simpler baseline."
+      ]
+    ],
+    "example": "A support workflow classifies a synthetic ticket, retrieves policy text and drafts a reply. If retrieval fails, it routes to a human instead of inventing policy.",
+    "task": "Build a mock ticket workflow using synthetic data and read-only tools. Test ten cases including missing data and malformed outputs.",
+    "check": "You can show a trace of each handoff and demonstrate that failures stop safely.",
+    "source": "https://www.anthropic.com/research/building-effective-agents",
+    "label": "Anthropic: Building effective agents"
+  },
+  "penetration-testing": {
+    "goal": "Practise systematic security assessment in an explicitly authorized training lab.",
+    "steps": [
+      [
+        "Scope",
+        "Document permitted systems, actions and stopping conditions."
+      ],
+      [
+        "Observe",
+        "Identify expected application behavior in the lab."
+      ],
+      [
+        "Assess",
+        "Use guided lab exercises to understand a vulnerability and its impact."
+      ],
+      [
+        "Report",
+        "Document evidence, remediation and a safe retest."
+      ]
+    ],
+    "example": "A training application permits a test account to see a record assigned to another test account. The report explains the authorization failure and recommends server-side access checks.",
+    "task": "Complete an introductory access-control exercise in a purpose-built training lab. Write a report describing expected behavior, observed behavior and remediation without testing external systems.",
+    "check": "Your report distinguishes authentication from authorization and stays within the lab scope.",
+    "source": "https://portswigger.net/web-security/access-control",
+    "label": "PortSwigger Web Security Academy: Access control"
+  },
+  "communication": {
+    "goal": "Deliver a clear message and verify shared understanding.",
+    "steps": [
+      [
+        "Plan",
+        "Identify audience, purpose and desired action."
+      ],
+      [
+        "Express",
+        "State the main point and supporting facts plainly."
+      ],
+      [
+        "Listen",
+        "Ask an open question and paraphrase the response."
+      ],
+      [
+        "Confirm",
+        "Agree on next steps, owner and deadline."
+      ]
+    ],
+    "example": "Instead of saying a report is urgent, explain that the client needs the figures by Thursday noon, ask what obstacles exist and confirm who will send them.",
+    "task": "Practise a two-minute project update with a partner. Ask them to summarize the request, then revise any misunderstood details.",
+    "check": "The listener can accurately identify the action, owner and deadline.",
+    "source": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/index.html",
+    "label": "AHRQ TeamSTEPPS communication curriculum"
+  },
+  "reliability": {
+    "goal": "Create a repeatable system for meeting commitments and communicating exceptions.",
+    "steps": [
+      [
+        "Capture",
+        "Record commitments and their deadlines."
+      ],
+      [
+        "Plan",
+        "Estimate effort and reserve time for uncertainty."
+      ],
+      [
+        "Monitor",
+        "Check progress and flag risks early."
+      ],
+      [
+        "Close",
+        "Confirm completion or renegotiate before the deadline."
+      ]
+    ],
+    "example": "A supplier delay threatens a Friday delivery. A reliable colleague alerts stakeholders on Wednesday, explains options and agrees on a revised commitment rather than silently missing Friday.",
+    "task": "Track five commitments for one week. Record deadlines, completion, early warnings and causes of misses. Adjust one planning habit.",
+    "check": "You can calculate the proportion delivered as agreed and identify a specific improvement.",
+    "source": "https://www.pmi.org/learning/library",
+    "label": "Project Management Institute learning library"
+  },
+  "ai-agent-management": {
+    "goal": "Supervise an AI-assisted process using clear quality and escalation rules.",
+    "steps": [
+      [
+        "Assign",
+        "Define the task and permitted data access."
+      ],
+      [
+        "Bound",
+        "Set spending limits and human approval requirements."
+      ],
+      [
+        "Review",
+        "Sample outputs against a quality rubric."
+      ],
+      [
+        "Improve",
+        "Record errors and adjust instructions or controls."
+      ]
+    ],
+    "example": "An AI assistant drafts customer replies but cannot issue refunds. A reviewer checks accuracy and tone; refund requests are routed to an authorized employee.",
+    "task": "Create a rubric for a synthetic customer-support task and evaluate ten AI outputs for accuracy, privacy and escalation. Record failures and revise one control.",
+    "check": "You can explain when the system must defer to a human and show evidence that the rule works in test cases.",
+    "source": "https://www.nist.gov/itl/ai-risk-management-framework",
+    "label": "NIST AI Risk Management Framework"
+  },
+  "devops": {
+    "goal": "Build a repeatable delivery pipeline with a tested recovery path.",
+    "steps": [
+      [
+        "Version",
+        "Store a small application and configuration in version control."
+      ],
+      [
+        "Test",
+        "Run automated checks on proposed changes."
+      ],
+      [
+        "Release",
+        "Deploy to a disposable staging environment."
+      ],
+      [
+        "Recover",
+        "Inspect logs and rehearse reverting a failed release."
+      ]
+    ],
+    "example": "A change breaks a health endpoint. A pipeline test catches the failure before deployment; if a staging release fails, the team restores the previous known-good version.",
+    "task": "Create a small application with a health endpoint and a CI workflow that runs tests. Introduce a failing test, observe the blocked workflow and restore the passing version.",
+    "check": "You can reproduce the build from a clean checkout and explain how a failed change is prevented from reaching production.",
+    "source": "https://docs.github.com/en/actions",
+    "label": "GitHub Actions documentation"
+  },
   "computer-vision": {
     "goal": "Build and evaluate a small image classifier before attempting object detection.",
     "steps": [
